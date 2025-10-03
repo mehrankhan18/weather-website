@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherSphere Pro | Mehran Khan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="./style.css">
+    <style>
+        
+    </style>
+</head>
+<body>
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+    
+    <div class="weather-bg"></div>
+    <div class="floating-elements" id="floating-elements"></div>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-cloud-sun-rain"></i>
+                <span>WeatherSphere Pro</span>
+            </div>
+            <div class="header-controls">
+                <div class="creator">
+                    <i class="fas fa-code"></i>
+                    <span>Created by Mehran Khan</span>
+                </div>
+                <button class="theme-toggle" id="theme-toggle">
+                    <i class="fas fa-sun"></i>
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+        
+        <div class="search-container">
+            <input type="text" class="search-box" id="search-input" placeholder="Search for a city...">
+            <button class="search-btn" id="search-btn">
+                <i class="fas fa-search"></i>
+                <span>Search</span>
+            </button>
+        </div>
+        
+        <div class="current-weather">
+            <div class="weather-card">
+                <div class="location">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span id="location">New York, US</span>
+                </div>
+                <div class="date" id="current-date">Thursday, June 15, 2023</div>
+                
+                <div class="weather-main">
+                    <div class="temperature" id="temperature">24°C</div>
+                    <div class="weather-icon" id="weather-icon">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                </div>
+                
+                <div class="weather-description" id="weather-description">Sunny</div>
+                
+                <div class="weather-details">
+                    <div class="detail-card">
+                        <div class="detail-title">
+                            <i class="fas fa-temperature-low"></i>
+                            <span>Feels Like</span>
+                        </div>
+                        <div class="detail-value" id="feels-like">26°C</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-title">
+                            <i class="fas fa-tint"></i>
+                            <span>Humidity</span>
+                        </div>
+                        <div class="detail-value" id="humidity">65%</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-title">
+                            <i class="fas fa-wind"></i>
+                            <span>Wind Speed</span>
+                        </div>
+                        <div class="detail-value" id="wind-speed">12 km/h</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-title">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Pressure</span>
+                        </div>
+                        <div class="detail-value" id="pressure">1015 hPa</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="weather-card">
+                <div class="section-title">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Weather Insights</span>
+                </div>
+                
+                <div class="weather-details">
+                    <div class="detail-card">
+                        <div class="detail-title">
+                            <i class="fas fa-eye"></i>
+                            <span>Visibility</span>
+                        </div>
+                        <div class="detail-value" id="visibility">10 km</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-title">
+                            <i class="fas fa-cloud"></i>
+                            <span>Cloudiness</span>
+                        </div>
+                        <div class="detail-value" id="cloudiness">10%</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-title">
+                            <i class="fas fa-sun"></i>
+                            <span>UV Index</span>
+                        </div>
+                        <div class="detail-value" id="uv-index">5</div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-title">
+                            <i class="fas fa-sun"></i>
+                            <span>Sunrise & Sunset</span>
+                        </div>
+                        <div class="detail-value" id="sun-times">5:42 AM / 8:23 PM</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hourly-forecast">
+            <div class="section-title">
+                <i class="fas fa-clock"></i>
+                <span>24-Hour Forecast</span>
+            </div>
+            
+            <div class="hourly-container" id="hourly-forecast">
+                <!-- Hourly forecast will be populated by JavaScript -->
+            </div>
+        </div>
+        
+        <div class="section-title">
+            <i class="fas fa-calendar-alt"></i>
+            <span>7-Day Forecast</span>
+        </div>
+        
+        <div class="daily-forecast" id="daily-forecast">
+            <!-- Daily forecast will be populated by JavaScript -->
+        </div>
+        
+        <div class="loading" id="loading">
+            <i class="fas fa-spinner fa-spin"></i> Loading weather data...
+        </div>
+        
+        <div class="error" id="error">
+            <i class="fas fa-exclamation-triangle"></i> Error: Could not fetch weather data. Please try again.
+        </div>
+        
+        <footer>
+            <p>WeatherSphere Pro &copy; 2023 | Created by Mehran Khan | Advanced Weather Visualization with GSAP Animations</p>
+        </footer>
+    </div>
+
+    <script>
+        // Custom cursor
+        const cursor = document.querySelector('.cursor');
+        const cursorFollower = document.querySelector('.cursor-follower');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            
+            // Follower cursor with delay
+            gsap.to(cursorFollower, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.6,
+                ease: "power2.out"
+            });
+        });
+        
+        // Interactive elements cursor effect
+        const interactiveElements = document.querySelectorAll('button, input, .weather-card, .detail-card, .hourly-card, .daily-card');
+        
+        interactiveElements.forEach(element => {
+            element.addEventListener('mouseenter', () => {
+                gsap.to(cursor, { scale: 2, duration: 0.3 });
+                gsap.to(cursorFollower, { scale: 1.5, opacity: 0.7, duration: 0.3 });
+            });
+            
+            element.addEventListener('mouseleave', () => {
+                gsap.to(cursor, { scale: 1, duration: 0.3 });
+                gsap.to(cursorFollower, { scale: 1, opacity: 1, duration: 0.3 });
+            });
+        });
+        
+        // Create floating elements
+        function createFloatingElements() {
+            const container = document.getElementById('floating-elements');
+            const count = 5;
+            
+            for (let i = 0; i < count; i++) {
+                const element = document.createElement('div');
+                element.classList.add('floating-element');
+                
+                const size = Math.random() * 200 + 100;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                
+                element.style.width = `${size}px`;
+                element.style.height = `${size}px`;
+                element.style.left = `${posX}%`;
+                element.style.top = `${posY}%`;
+                
+                container.appendChild(element);
+                
+                // Animate floating elements
+                gsap.to(element, {
+                    x: 'random(-50, 50)',
+                    y: 'random(-30, 30)',
+                    duration: 'random(10, 20)',
+                    repeat: -1,
+                    yoyo: true,
+                    ease: 'sine.inOut'
+                });
+            }
+        }
+        
+        // Create particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 40;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Random properties
+                const size = Math.random() * 6 + 2;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const opacity = Math.random() * 0.5 + 0.1;
+                const delay = Math.random() * 5;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}%`;
+                particle.style.top = `${posY}%`;
+                particle.style.opacity = opacity;
+                
+                particlesContainer.appendChild(particle);
+                
+                // GSAP animation for floating particles
+                gsap.to(particle, {
+                    y: '+=80',
+                    x: '+=40',
+                    rotation: 360,
+                    duration: 15 + Math.random() * 15,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: 'sine.inOut',
+                    delay: delay
+                });
+            }
+        }
+        
+        // Dark mode toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                localStorage.setItem('theme', 'dark');
+            } else {
+                localStorage.setItem('theme', 'light');
+            }
+        });
+        
+        // Check for saved theme preference
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+        
+        // Update current date
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', options);
+        }
+        
+        // Weather API integration (using mock data for demonstration)
+        function getWeatherData(city) {
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            
+            // In a real implementation, you would fetch from an API
+            // For now, we'll use mock data with a timeout to simulate API call
+            setTimeout(() => {
+                // Mock weather data
+                const mockWeatherData = {
+                    name: city,
+                    main: {
+                        temp: Math.round(Math.random() * 30 + 5),
+                        feels_like: Math.round(Math.random() * 30 + 5),
+                        humidity: Math.round(Math.random() * 100),
+                        pressure: Math.round(Math.random() * 100 + 1000)
+                    },
+                    weather: [
+                        {
+                            main: ['Clear', 'Clouds', 'Rain', 'Snow'][Math.floor(Math.random() * 4)],
+                            description: 'Partly cloudy',
+                            icon: '01d'
+                        }
+                    ],
+                    wind: {
+                        speed: Math.round(Math.random() * 20 + 5)
+                    },
+                    visibility: Math.round(Math.random() * 20 + 5),
+                    clouds: {
+                        all: Math.round(Math.random() * 100)
+                    },
+                    sys: {
+                        sunrise: 1686810123,
+                        sunset: 1686861783
+                    }
+                };
+                
+                // Mock hourly forecast data
+                const mockHourlyData = [];
+                for (let i = 0; i < 24; i++) {
+                    const time = new Date();
+                    time.setHours(time.getHours() + i);
+                    
+                    mockHourlyData.push({
+                        time: time.getHours() + ':00',
+                        temp: Math.round(Math.random() * 10 + 15),
+                        icon: ['fas fa-sun', 'fas fa-cloud', 'fas fa-cloud-rain', 'fas fa-cloud-sun'][Math.floor(Math.random() * 4)]
+                    });
+                }
+                
+                // Mock daily forecast data
+                const mockDailyData = [];
+                const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date();
+                    date.setDate(date.getDate() + i);
+                    
+                    mockDailyData.push({
+                        day: days[date.getDay()],
+                        high: Math.round(Math.random() * 10 + 20),
+                        low: Math.round(Math.random() * 10 + 10),
+                        icon: ['fas fa-sun', 'fas fa-cloud', 'fas fa-cloud-rain', 'fas fa-cloud-sun'][Math.floor(Math.random() * 4)]
+                    });
+                }
+                
+                displayWeatherData(mockWeatherData);
+                displayHourlyForecast(mockHourlyData);
+                displayDailyForecast(mockDailyData);
+                
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                
+                // Trigger GSAP animations
+                animateWeatherCard();
+            }, 1500);
+        }
+        
+        // Display weather data
+        function displayWeatherData(data) {
+            document.getElementById('location').textContent = data.name;
+            document.getElementById('temperature').textContent = `${data.main.temp}°C`;
+            document.getElementById('feels-like').textContent = `${data.main.feels_like}°C`;
+            document.getElementById('humidity').textContent = `${data.main.humidity}%`;
+            document.getElementById('wind-speed').textContent = `${data.wind.speed} km/h`;
+            document.getElementById('pressure').textContent = `${data.main.pressure} hPa`;
+            document.getElementById('weather-description').textContent = data.weather[0].main;
+            document.getElementById('visibility').textContent = `${data.visibility} km`;
+            document.getElementById('cloudiness').textContent = `${data.clouds.all}%`;
+            document.getElementById('uv-index').textContent = Math.round(Math.random() * 10 + 1);
+            
+            // Format sunrise and sunset times
+            const sunrise = new Date(data.sys.sunrise * 1000);
+            const sunset = new Date(data.sys.sunset * 1000);
+            document.getElementById('sun-times').textContent = 
+                `${sunrise.getHours()}:${sunrise.getMinutes().toString().padStart(2, '0')} AM / ${sunset.getHours()}:${sunset.getMinutes().toString().padStart(2, '0')} PM`;
+            
+            // Set weather icon
+            const weatherIcon = document.getElementById('weather-icon');
+            const weatherMain = data.weather[0].main.toLowerCase();
+            
+            if (weatherMain.includes('clear')) {
+                weatherIcon.innerHTML = '<i class="fas fa-sun"></i>';
+            } else if (weatherMain.includes('cloud')) {
+                weatherIcon.innerHTML = '<i class="fas fa-cloud"></i>';
+            } else if (weatherMain.includes('rain')) {
+                weatherIcon.innerHTML = '<i class="fas fa-cloud-rain"></i>';
+            } else if (weatherMain.includes('snow')) {
+                weatherIcon.innerHTML = '<i class="fas fa-snowflake"></i>';
+            } else {
+                weatherIcon.innerHTML = '<i class="fas fa-cloud-sun"></i>';
+            }
+        }
+        
+        // Display hourly forecast
+        function displayHourlyForecast(data) {
+            const hourlyContainer = document.getElementById('hourly-forecast');
+            hourlyContainer.innerHTML = '';
+            
+            data.forEach(hour => {
+                const hourlyCard = document.createElement('div');
+                hourlyCard.classList.add('hourly-card', 'fade-in');
+                
+                hourlyCard.innerHTML = `
+                    <div class="hourly-time">${hour.time}</div>
+                    <div class="hourly-icon"><i class="${hour.icon}"></i></div>
+                    <div class="hourly-temp">${hour.temp}°C</div>
+                `;
+                
+                hourlyContainer.appendChild(hourlyCard);
+            });
+        }
+        
+        // Display daily forecast
+        function displayDailyForecast(data) {
+            const dailyContainer = document.getElementById('daily-forecast');
+            dailyContainer.innerHTML = '';
+            
+            data.forEach(day => {
+                const dailyCard = document.createElement('div');
+                dailyCard.classList.add('daily-card', 'fade-in');
+                
+                dailyCard.innerHTML = `
+                    <div class="daily-day">${day.day}</div>
+                    <div class="daily-icon"><i class="${day.icon}"></i></div>
+                    <div class="daily-temps">
+                        <div class="daily-high">${day.high}°C</div>
+                        <div class="daily-low">${day.low}°C</div>
+                    </div>
+                `;
+                
+                dailyContainer.appendChild(dailyCard);
+            });
+        }
+        
+        // Animate weather card with GSAP
+        function animateWeatherCard() {
+            const weatherCards = document.querySelectorAll('.weather-card');
+            
+            // Reset position for animation
+            gsap.set(weatherCards, { y: 50, opacity: 0 });
+            
+            // Animate in
+            gsap.to(weatherCards, {
+                y: 0,
+                opacity: 1,
+                duration: 1,
+                ease: 'back.out(1.7)',
+                stagger: 0.2
+            });
+            
+            // Animate detail cards
+            const detailCards = document.querySelectorAll('.detail-card');
+            gsap.fromTo(detailCards, 
+                { y: 30, opacity: 0 },
+                { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, delay: 0.5 }
+            );
+            
+            // Animate hourly cards
+            const hourlyCards = document.querySelectorAll('.hourly-card');
+            gsap.fromTo(hourlyCards, 
+                { x: 50, opacity: 0 },
+                { x: 0, opacity: 1, duration: 0.6, stagger: 0.05, delay: 1 }
+            );
+            
+            // Animate daily cards
+            const dailyCards = document.querySelectorAll('.daily-card');
+            gsap.fromTo(dailyCards, 
+                { scale: 0.8, opacity: 0 },
+                { scale: 1, opacity: 1, duration: 0.6, stagger: 0.1, delay: 1.2 }
+            );
+        }
+        
+        // Search functionality
+        document.getElementById('search-btn').addEventListener('click', () => {
+            const city = document.getElementById('search-input').value.trim();
+            if (city) {
+                getWeatherData(city);
+            }
+        });
+        
+        document.getElementById('search-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const city = document.getElementById('search-input').value.trim();
+                if (city) {
+                    getWeatherData(city);
+                }
+            }
+        });
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDate();
+            createFloatingElements();
+            createParticles();
+            
+            // Initial animation for page load
+            gsap.from('header', { y: -50, opacity: 0, duration: 1, ease: 'power2.out' });
+            gsap.from('.search-container', { y: 30, opacity: 0, duration: 1, delay: 0.3, ease: 'power2.out' });
+            gsap.from('.current-weather', { y: 50, opacity: 0, duration: 1, delay: 0.6, ease: 'power2.out' });
+            
+            // Get weather for a default city
+            getWeatherData('New York');
+        });
+    </script>
+</body>
+</html>
